@@ -3441,7 +3441,7 @@ body.live-reg #drawOpenBtn{display:inline-flex;align-items:center}
 (()=>{
  const $=id=>document.getElementById(id),ov=$('drawOv'),track=$('dwTrack'),duri=$('dwDuri'),mark=$('dwMark'),gate=$('dwGate'),go=$('dwGo'),msg=$('dwMsg');
  const KEY='qd_draw_v1',MAXW=5,IMG=n=>'assets/duri/draw/'+n+'.webp';
- ['wow','stamp','sign','cheer','joy','mark'].forEach(n=>{const i=new Image();i.src=IMG(n)});
+ ['wow','stamp','sign','cheer','mark'].forEach(n=>{const i=new Image();i.src=IMG(n)});
  ov.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{if(!im.dataset.fb&&!/cheer\.webp$/.test(im.src)){im.dataset.fb='1';im.src=IMG('cheer')}else im.style.visibility='hidden'}));
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let st={winners:[],absent:[]};try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.winners))st={winners:j.winners,absent:j.absent||[]}}catch(_){}
