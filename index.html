@@ -3391,11 +3391,11 @@ body.live-reg #drawOpenBtn{display:inline-flex;align-items:center}
 .dw-belt::before{content:"";position:absolute;left:0;right:0;bottom:-8px;height:12px;background:repeating-linear-gradient(135deg,#f5b52e 0 18px,#1b222b 18px 36px);z-index:1}
 .dw-track{position:absolute;left:0;bottom:30px;display:flex;gap:14px;will-change:transform}
 .dw-track.fast .dw-card{filter:blur(1.2px)}
-.dw-card{flex:none;width:260px;height:26vh;border-radius:16px;background:linear-gradient(180deg,#f4f7fb,#cfd8e3);border:3px solid #9fb0c5;color:#13233a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 0 #7d8ea4,0 14px 20px rgba(0,0,0,.35);position:relative}
+.dw-card{flex:none;width:260px;height:26vh;border-radius:16px;background:#fff;border:0;border-top:14px solid #1b3a63;color:#10233f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .dw-card b{font-size:clamp(30px,3.6vh,46px);font-weight:900;letter-spacing:-1px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-.dw-card em{font-style:normal;font-size:clamp(15px,1.9vh,22px);font-weight:800;color:#4a5d78;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-.dw-card::before{content:"";position:absolute;top:10px;left:50%;width:34px;height:8px;margin-left:-17px;border-radius:4px;background:#9fb0c5}
-.dw-card.win{background:linear-gradient(180deg,#fff8dc,#ffe08a);border-color:#f5b52e;box-shadow:0 8px 0 #c98a12,0 0 40px rgba(255,215,106,.8)}
+.dw-card em{font-style:normal;font-size:clamp(15px,1.9vh,22px);font-weight:800;color:#5b7698;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.dw-card::before{content:"";position:absolute;top:10px;left:50%;width:34px;height:8px;margin-left:-17px;border-radius:4px;background:#e3e9f1}
+.dw-card.win{background:linear-gradient(180deg,#fff8dc,#ffe08a);border-top-color:#f5b52e;box-shadow:0 6px 0 #c98a12,0 0 40px rgba(255,215,106,.8)}
 .dw-mark{position:absolute;left:50%;bottom:calc(26vh - 6px);width:min(130px,13vh);margin-left:62px;z-index:5;opacity:0;pointer-events:none}
 .dw-mark.hit{animation:dwStamp .5s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes dwStamp{0%{opacity:0;transform:scale(3) rotate(-30deg)}60%{opacity:1;transform:scale(.9) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-14deg)}}
@@ -3411,7 +3411,8 @@ body.live-reg #drawOpenBtn{display:inline-flex;align-items:center}
 .dw-slot em{font-style:normal;font-size:15px;font-weight:800;color:#cfe0f5}
 .dw-slot.on{border:2px solid #ffd76a;background:linear-gradient(180deg,rgba(255,215,106,.22),rgba(255,215,106,.06));animation:dwPop .45s ease-out}
 .dw-slot.on i{color:#ffd76a}
-.dw-slot button{position:absolute;top:6px;right:6px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;font-size:12px;font-weight:800;padding:3px 7px;cursor:pointer}
+.dw-slot .dw-x{position:absolute;top:7px;right:7px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e5484d;color:#fff;font-size:12px;font-weight:900;line-height:24px;text-align:center;cursor:pointer;opacity:.75;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dw-slot .dw-x:hover{opacity:1;transform:scale(1.1)}
 .dw-foot{position:absolute;left:24px;bottom:16px;display:flex;gap:10px}
 .dw-foot button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#cfe0f5;border-radius:10px;padding:7px 12px;font-weight:800;cursor:pointer;font-size:13px}
 .dw-win{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:4vw;background:rgba(4,12,26,.72);backdrop-filter:blur(3px);cursor:pointer}
@@ -3458,9 +3459,9 @@ body.live-reg #drawOpenBtn{display:inline-flex;align-items:center}
  function centerX(i){const P=PITCH(),w=track.firstElementChild?track.firstElementChild.getBoundingClientRect().width:220;return gateC()-(i*P+w/2)}
  function place(){track.style.transform='translateX('+x+'px)'}
  function idle(t){if(!openFlag)return;if(!busy){const dt=last?Math.min(.05,(t-last)/1000):0;x-=60*dt;if(-x>300*PITCH())x=0;place()}last=t;raf=requestAnimationFrame(idle)}
- function board(){$('dwN').textContent=st.winners.length;$('dwBoard').innerHTML=Array.from({length:MAXW},(_,i)=>{const w=st.winners[i];return w?'<div class="dw-slot on"><button type="button" data-abs="'+i+'" title="불참 처리 후 다시 뽑기">불참</button><i>'+(i+1)+'번 당첨</i><b>'+e(w.name)+'</b><em>'+e(w.dept||'')+'</em></div>':'<div class="dw-slot"><i>'+(i+1)+'번</i><b>?</b></div>'}).join('');
+ function board(){$('dwN').textContent=st.winners.length;$('dwBoard').innerHTML=Array.from({length:MAXW},(_,i)=>{const w=st.winners[i];return w?'<div class="dw-slot on"><button type="button" class="dw-x" data-abs="'+i+'" title="빼고 다시 뽑기" aria-label="빼고 다시 뽑기">✕</button><i>'+(i+1)+'번 당첨</i><b>'+e(w.name)+'</b><em>'+e(w.dept||'')+'</em></div>':'<div class="dw-slot"><i>'+(i+1)+'번</i><b>?</b></div>'}).join('');
   const done=st.winners.length>=MAXW;go.disabled=busy||done||!pool.length;go.textContent=done?'🎉 5명 추첨 완료':'🔍 '+(st.winners.length+1)+'번째 뽑기';duri.src=IMG(done?'cheer':'look');
-  $('dwBoard').querySelectorAll('[data-abs]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.abs,w=st.winners[i];if(!w||busy)return;if(!confirm(w.name+'('+(w.dept||'')+') 님을 불참 처리하고 다음에 다시 뽑을까요?'))return;st.absent.push(w.key);st.winners.splice(i,1);save();refresh()})}
+  $('dwBoard').querySelectorAll('[data-abs]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.abs,w=st.winners[i];if(!w||busy)return;if(!confirm(w.name+(w.dept?' ('+w.dept+')':'')+' 님을 빼고 다시 뽑을까요?'))return;st.absent.push(w.key);st.winners.splice(i,1);save();refresh()})}
  async function refresh(){const total=await loadPool();$('dwPool').textContent=pool.length;msg.textContent=total?(pool.length?'':'남은 추첨 대상이 없습니다.'):'아직 참가 등록한 사람이 없습니다. [접수 시작] 후 등록을 받아 주세요.';if(!busy)build();board()}
  function confetti(){const C=['#ffd76a','#ff7a59','#2fd47a','#2f7cf6','#fff'];for(let i=0;i<70;i++){const s=document.createElement('span');s.className='dw-cf';s.style.left=Math.random()*100+'vw';s.style.background=C[i%C.length];s.style.animationDuration=(2.2+Math.random()*1.8)+'s';s.style.animationDelay=(Math.random()*.4)+'s';ov.appendChild(s);setTimeout(()=>s.remove(),4800)}}
  async function draw(){if(busy||st.winners.length>=MAXW)return;await loadPool();$('dwPool').textContent=pool.length;if(!pool.length){board();msg.textContent='추첨할 대상이 없습니다.';return}
