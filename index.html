@@ -3492,7 +3492,7 @@ body.live-body #drawOpenBtn:hover{background:rgba(245,196,81,.16);border-color:v
  const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  async function loadPool(){let raw=[];try{raw=typeof getResponses==='function'?await getResponses(5000):(window.liveRaw||[])}catch(err){raw=[]}
-  const m=new Map();for(const r of raw){let a=null;try{a=JSON.parse(r.action||'null')}catch(_){}if(!a||a.type!=='join')continue;const n=String(r.name||'').trim(),d=String(r.dept||'').trim();if(!n)continue;const k=n+'|'+d;if(!m.has(k))m.set(k,{name:n,dept:d,key:k})}
+  const m=new Map();for(const r of raw){let a=null;try{a=JSON.parse(r.action||'null')}catch(_){}if(!a||!['join','quiz','quality_voice'].includes(a.type))continue;const n=String(r.name||'').trim(),d=String(r.dept||'').trim();if(!n)continue;const k=n+'|'+d;if(!m.has(k))m.set(k,{name:n,dept:d,key:k})}
   const ex=new Set([...st.winners.map(w=>w.key),...st.absent]);pool=[...m.values()].filter(p=>!ex.has(p.key));$('dwTotal').textContent=m.size;return m.size}
  function card(p){return '<div class="dw-card" data-k="'+e(p.key)+'"><b>'+e(p.name)+'</b><em>'+e(p.dept||'-')+'</em></div>'}
  function build(){const src=pool.length?pool:[{name:'참가자 대기',dept:'등록을 기다리는 중',key:'-'}];let arr=[];while(arr.length<400)arr=arr.concat(shuffle(src));track.innerHTML=arr.map(card).join('');x=0;place()}
