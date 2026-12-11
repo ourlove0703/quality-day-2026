@@ -1273,7 +1273,7 @@ html.game-lock,html.game-lock body{overflow:hidden!important;overscroll-behavior
     <div class="home-now-top"><span class="home-now-label" id="homeNowLabel">행사 상태 확인 중…</span></div>
     <div class="home-now-title" id="homeNowTitle">잠시만요</div>
     <div class="home-now-desc" id="homeNowDesc">진행 상태를 불러오고 있습니다.</div>
-    <button class="btn home-now-btn" id="homeNowBtn" type="button">QUIZ 가기</button>
+    <button class="btn home-now-btn" id="homeNowBtn" type="button">QUIZ GO!</button>
   </section>
 
   <!-- 두리 룰렛 + 진행 순서 -->
@@ -1338,9 +1338,9 @@ html.game-lock,html.game-lock body{overflow:hidden!important;overscroll-behavior
       <div class="qw-kicker" id="qwKicker">QUALITY QUIZ · READY</div>
       <h2 class="qw-title"><span id="qwTitle">퀴즈 시작 대기 중</span><span class="qw-dots" aria-hidden="true"><i></i><i></i><i></i></span></h2>
       <p class="qw-desc" id="qwDesc">진행자가 시작하면 <b>문제가 자동으로 열려요.</b><br>이 화면을 켜 두고 기다려 주세요!</p><button type="button" id="qwJoin" class="btn qw-join hidden">참가 등록하기</button>
-      <div class="qw-tiles" aria-hidden="true"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q5</span><span>Q6</span><span>Q7</span><span>Q8</span><span>Q9</span><span>Q10</span><span class="fin">품질 한마디</span></div>
-      <div class="qw-rules"><div><b>10</b><small>개인전 문제</small></div><div><b>⚡</b><small>정답 + 속도</small></div><div><b>TOP5</b><small>문제별 시상</small></div></div>
-      <button class="btn cyan qw-btn" type="button" onclick="showTab('exhibition')">기다리는 동안 제품 전시관 보기 ›</button>
+      <div class="qw-tiles" aria-hidden="true"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span><span>Q5</span><span>Q6</span><span>Q7</span><span>Q8</span><span>Q9</span><span>Q10</span><span class="fin" id="qwFin">품질 한마디</span></div>
+      <div class="qw-rules"><div><b>10</b><small id="qwR1">개인전 문제</small></div><div><b>⚡</b><small id="qwR2">정답 + 속도</small></div><div><b>TOP5</b><small id="qwR3">문제별 시상</small></div></div>
+      <button class="btn cyan qw-btn" id="qwExBtn" type="button" onclick="showTab('exhibition')">기다리는 동안 제품 전시관 보기 ›</button>
     </div>
     <div id="quizArea" class="question-card">
       <div class="qhead"><div class="quiz-step" id="pStep">QUESTION</div><div class="quiz-progress"><div id="pProgress" style="width:10%"></div></div></div>
@@ -1775,11 +1775,11 @@ function renderHome(s){
   const qs=getQuizState(s),cq=Number(qs.currentQuestion)||1;
   const finished=Boolean(qs.showAll)||Number(qs.currentQuestion)===0;
   let step=2,ic="⏳",label="곧 시작해요",title="퀴즈 접수 준비 중",desc="",btn="전시관 보기",go="exhibition";
-  if(finished){step=5;ic="🏆";label="결과 발표";title="결과 · 시상";btn="QUIZ 가기";go="participant"}
-  else if(ok&&qs.started===false){step=2;ic="📝";label="LIVE · 참가 접수 중";title="지금 참가 등록하세요";btn="QUIZ 가기";go="participant"}
-  else if(ok&&cq>=1&&cq<=QUESTIONS.length){step=3;ic="🔥";label="LIVE · 퀴즈 진행 중";title=`지금 Q${cq} 풀 수 있어요`;btn="QUIZ 가기";go="participant"}
-  else if(ok&&cq===QUALITY_STAGE){step=4;ic="✍️";label="LIVE · 한마디 접수 중";title="내가 생각하는 품질은?";btn="QUIZ 가기";go="participant"}
-  else if(!ok&&cq>1){step=3;ic="🔍";label="잠시 대기";title=`Q${Math.min(cq,QUESTIONS.length)} 정답 확인 중`;btn="QUIZ 가기";go="participant"}
+  if(finished){step=5;ic="🏆";label="결과 발표";title="결과 · 시상";btn="QUIZ GO!";go="participant"}
+  else if(ok&&qs.started===false){step=2;ic="📝";label="LIVE · 참가 접수 중";title="지금 참가 등록하세요";btn="QUIZ GO!";go="participant"}
+  else if(ok&&cq>=1&&cq<=QUESTIONS.length){step=3;ic="🔥";label="LIVE · 퀴즈 진행 중";title=`지금 Q${cq} 풀 수 있어요`;btn="QUIZ GO!";go="participant"}
+  else if(ok&&cq===QUALITY_STAGE){step=4;ic="✍️";label="LIVE · 한마디 접수 중";title="내가 생각하는 품질은?";btn="QUIZ GO!";go="participant"}
+  else if(!ok&&cq>1){step=3;ic="🔍";label="잠시 대기";title=`Q${Math.min(cq,QUESTIONS.length)} 정답 확인 중`;btn="QUIZ GO!";go="participant"}
   homeNowIc.textContent=ic;homeNow.dataset.go=go;
   homeNowLabel.textContent=label;homeNowTitle.textContent=title;homeNowDesc.textContent=desc;homeNowBtn.textContent=btn;{const live=step===3||step===4;if(window.__quizLive!==live){window.__quizLive=live;dispatchEvent(new CustomEvent('duri-quiz',{detail:live}))}}
   homeNow.classList.toggle("live",ok);
@@ -1817,7 +1817,12 @@ function qHtml(s){
    const t=I18N[lang];document.documentElement.lang=lang;
    langKo.classList.toggle("active",lang==="ko");langEn.classList.toggle("active",lang==="en");
    if(testId){testNote.textContent=lang==="en"?"PC TEST MODE · This window is counted as a separate test participant.":"PC TEST MODE · 이 창은 별도 테스트 참가자로 집계됩니다.";testNote.classList.remove("hidden")}idEdit.textContent=lang==="en"?"Edit":"수정";idDone.textContent=lang==="en"?"Done":"확인";nameLabel.textContent=t.name;deptLabel.textContent=t.dept;pName.placeholder=t.namePh;
-   pDept.options[0].textContent=lang==="en"?"Select your team":"소속을 선택하세요 / Select your team"
+   pDept.options[0].textContent=lang==="en"?"Select your team":"소속을 선택하세요 / Select your team";
+   {const en=lang==="en",set=(id,ko,e)=>{const x=document.getElementById(id);if(x)x.textContent=en?e:ko};
+    set("qwFin","품질 한마디","Voice of Quality");set("qwR1","개인전 문제","Questions");set("qwR2","정답 + 속도","Correct + Speed");set("qwR3","문제별 시상","Per question");set("qwExBtn","기다리는 동안 제품 전시관 보기 ›","Browse the exhibition while waiting ›");set("qwJoin","참가 등록하기","Register")}
+   const qt=document.getElementById("qTips");
+   if(qt){if(!qt.dataset.ko)qt.dataset.ko=qt.innerHTML;
+     qt.innerHTML=lang==="en"?'<div class="q-tips-head">🏆 Tips to make the TOP5 <span>Auto-score up to 100 → host confirms TOP5</span></div><ul><li><b>35+ characters, two sentences</b> “Quality is ○○” + “So I will ○○”</li><li>Mention <b>customer · next process · colleague</b> + your own actions like <b>check · report · follow standards</b></li><li><b>Your own words</b> earn bonus points (similar sentences lose points)</li></ul><div class="q-tips-crit">Intent 30 · Practicality 25 · Specificity 20 · Empathy 15 · Creativity 10</div>':qt.dataset.ko}
  }
  langKo.addEventListener("click",()=>{lang="ko";history.replaceState(null,"",modeUrl("participant","ko"));applyLang();renderCurrent()});
  langEn.addEventListener("click",()=>{lang="en";history.replaceState(null,"",modeUrl("participant","en"));applyLang();renderCurrent()});
@@ -1826,9 +1831,9 @@ function qHtml(s){
    const t=I18N[lang],qs=getQuizState(lastState);syncIdentity();
     const open=Boolean(lastState?.is_open),reg=open&&qs.started===false,started=open&&!reg;quizArea.classList.toggle("hidden",!started);quizWaitGate.classList.toggle("hidden",started);identityBox.classList.toggle("hidden",!started&&!reg);
      if(!started){const joined=(lastRaw||[]).some(r=>(safeJson(r.action)||{}).type==="join");quizWaitGate.classList.toggle("reg",reg);quizWaitGate.classList.toggle("joined",reg&&joined);
-       if(reg&&!joined){qwKicker.textContent="REGISTRATION · OPEN";qwTitle.textContent="참가 접수 중";qwDesc.innerHTML="위에 <b>이름 · 소속</b>을 입력하고<br>아래 버튼을 눌러 참가 등록해 주세요!";qwJoin.classList.remove("hidden");pStateBadge.textContent="접수 중";pStateBadge.className="badge"}
-       else if(reg&&joined){qwKicker.textContent="REGISTERED · READY";qwTitle.textContent="등록 완료! 퀴즈 시작 대기";qwDesc.innerHTML="<b>"+esc(pName.value.trim())+"</b>님, 참가 등록이 완료됐어요.<br>진행자가 시작하면 <b>Q1이 자동으로 열려요.</b>";qwJoin.classList.add("hidden");pStateBadge.textContent="등록 완료";pStateBadge.className="badge";idCollapsed=true;syncIdentity()}
-       else{qwKicker.textContent="QUALITY QUIZ · READY";qwTitle.textContent="퀴즈 시작 대기 중";qwDesc.innerHTML="진행자가 접수를 시작하면 <b>참가 등록</b>이 열려요.<br>이 화면을 켜 두고 기다려 주세요!";qwJoin.classList.add("hidden");pStateBadge.textContent="퀴즈 대기";pStateBadge.className="badge closed"}
+       const en=lang==="en";if(reg&&!joined){qwKicker.textContent="REGISTRATION · OPEN";qwTitle.textContent=en?"Registration open":"참가 접수 중";qwDesc.innerHTML=en?"Enter your <b>name · team</b> above<br>and tap the button below to register!":"위에 <b>이름 · 소속</b>을 입력하고<br>아래 버튼을 눌러 참가 등록해 주세요!";qwJoin.textContent=en?"Register":"참가 등록하기";qwJoin.classList.remove("hidden");pStateBadge.textContent=en?"Open":"접수 중";pStateBadge.className="badge"}
+       else if(reg&&joined){qwKicker.textContent="REGISTERED · READY";qwTitle.textContent=en?"Registered! Waiting for the quiz":"등록 완료! 퀴즈 시작 대기";qwDesc.innerHTML=en?"<b>"+esc(pName.value.trim())+"</b>, you are registered.<br><b>Q1 opens automatically</b> when the host starts.":"<b>"+esc(pName.value.trim())+"</b>님, 참가 등록이 완료됐어요.<br>진행자가 시작하면 <b>Q1이 자동으로 열려요.</b>";qwJoin.classList.add("hidden");pStateBadge.textContent=en?"Registered":"등록 완료";pStateBadge.className="badge";idCollapsed=true;syncIdentity()}
+       else{qwKicker.textContent="QUALITY QUIZ · READY";qwTitle.textContent=en?"Waiting for the quiz":"퀴즈 시작 대기 중";qwDesc.innerHTML=en?"<b>Registration</b> opens when the host starts.<br>Please keep this screen on!":"진행자가 접수를 시작하면 <b>참가 등록</b>이 열려요.<br>이 화면을 켜 두고 기다려 주세요!";qwJoin.classList.add("hidden");pStateBadge.textContent=en?"Waiting":"퀴즈 대기";pStateBadge.className="badge closed"}
        return;}
    pStateBadge.textContent=lastState?.is_open?t.open:t.closed;pStateBadge.className="badge"+(lastState?.is_open?"":" closed");
 
@@ -1879,7 +1884,7 @@ function qHtml(s){
    try{qwJoin.disabled=true;qwJoin.textContent="등록 중…";if(!testId){localStorage.setItem("qd_individual_name",name);localStorage.setItem("qd_individual_dept",dept)}
      await submitResponse({name,dept,answer:JSON.stringify({type:"join"}),action:JSON.stringify({pid,lang,type:"join",version:QUIZ_VERSION})});await refresh()}
    catch(e){qwDesc.textContent="등록 실패: "+e.message}
-   finally{qwJoin.disabled=false;qwJoin.textContent="참가 등록하기"}
+   finally{qwJoin.disabled=false;qwJoin.textContent=(document.documentElement.lang==="en")?"Register":"참가 등록하기"}
  });
  pSubmit.addEventListener("click",async()=>{
    const t=I18N[lang],name=pName.value.trim(),dept=pDept.value.trim();
