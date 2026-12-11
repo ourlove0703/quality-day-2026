@@ -2845,12 +2845,22 @@ function quizOverallTop5(rows){
 function normalizeAnswerText(s){return String(s||"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
 function scoreTokens(s){return normalizeAnswerText(s).split(" ").filter(x=>x.length>=2)}
 function answerSimilarity(a,b){const A=new Set(scoreTokens(a)),B=new Set(scoreTokens(b));if(!A.size||!B.size)return 0;let same=0;for(const x of A)if(B.has(x))same++;return same/(A.size+B.size-same)}
-function keywordHits(text,words){let n=0;for(const w of words)if(text.includes(w))n++;return n}
+function keywordHits(text,words){
+ const hit=[];
+ for(const w of words){
+   const k=normalizeAnswerText(w);if(!k)continue;
+   let ok;
+   if(/^[\x00-\x7f]+$/.test(k)){const e=k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");ok=new RegExp("(?:^|[^a-z0-9])"+e+(k.length<=4?"(?:s|es|ed|d)?(?![a-z0-9])":"")).test(text)}
+   else ok=text.includes(k);
+   if(ok)hit.push(k)
+ }
+ return hit.filter(k=>!hit.some(o=>o!==k&&o.length>k.length&&o.includes(k))).length
+}
 
 function autoEvaluateQuality(responses){
- const PURPOSE=["고객","신뢰","약속","만족","품질","원칙","기본","안전","정확","다음 공정","다음공정","customer","trust","promise","quality","safety","right first time"];
- const PRACTICE=["확인","점검","멈춤","중지","보고","공유","예방","개선","준수","표준","관리","검사","재발","실천","행동","책임","check","stop","report","share","prevent","improve","standard","action","responsibility"];
- const EMPATHY=["우리","함께","모두","동료","협업","팀","다음 공정","다음공정","고객","together","everyone","team","next process","customer"];
+ const PURPOSE=["고객","신뢰","약속","만족","품질","원칙","기본","안전","정확","다음 공정","다음공정","customer","trust","promise","quality","safety","right first time","신뢰성","믿음","고객만족","고객요구","책임감","사명감","기본기","기준","규격","안전성","안심","정확성","정밀","일관성","균일성","무결점","불량제로","불량 제로","요구사항","사양","한번에 제대로","처음부터 제대로","후공정","뒤 공정","reliability","confidence","client","customer satisfaction","commitment","accountability","principle","basics","specification","safe","accuracy","precision","consistency","uniformity","zero defect","defect free","requirement","first time right","do it right first time","downstream process"];
+ const PRACTICE=["확인","점검","멈춤","중지","보고","공유","예방","개선","준수","표준","관리","검사","재발","실천","행동","책임","check","stop","report","share","prevent","improve","standard","action","responsibility","재확인","체크","검토","검수","시험","측정","검증","유효성확인","격리","차단","선별","유출방지","원인분석","근본원인","문제해결","사전예방","불량방지","개선활동","기록","이력관리","데이터관리","규정준수","기준준수","표준화","전달","소통","알림","책임감","책임지고","교육","훈련","학습","유지","모니터링","관리감독","추적","confirm","double check","review","inspect","test","measure","verify","validate","isolate","contain","segregate","root cause","analyze","solve","prevention","improvement","record","document","trace","comply","compliance","standardize","communicate","notify","escalate","responsible","accountable","training","educate","learn","maintain","monitor","control"];
+ const EMPATHY=["우리","함께","모두","동료","협업","팀","다음 공정","다음공정","고객","together","everyone","team","next process","customer","같이","다같이","전사","전직원","협력","협조","상호협력","구성원","직원","현장직원","유관부서","타부서","부서간","배려","존중","서로","소통","경청","의견교환","협력사","협력업체","후공정","뒤공정","we","our","everybody","all","cooperation","collaboration","teamwork","colleague","coworker","cross functional","across departments","respect","care","communication","listen","dialogue","supplier","partner","downstream process"];
  const ACTION=["한다","하겠습니다","지킨다","확인한다","공유한다","예방한다","개선한다","준수한다","책임진다","check","share","prevent","improve","follow","protect"];
  const evaluated=responses.map((r,idx)=>{
    const raw=String(r.answer||"").trim(),t=normalizeAnswerText(raw),len=raw.length;
@@ -2858,7 +2868,7 @@ function autoEvaluateQuality(responses){
    const purpose=Math.min(30,keywordHits(t,PURPOSE)*5+((t.includes("고객")||t.includes("customer"))?5:0)+((t.includes("품질")||t.includes("quality"))?3:0));
    const practice=Math.min(25,keywordHits(t,PRACTICE)*4+keywordHits(t,ACTION)*2);
    let specific=0;if(len>=10)specific+=5;if(len>=20)specific+=5;if(len>=35)specific+=4;if(len>=55)specific+=2;
-   if(/[,.]|그리고|때문|위해|통해|그래서|하면|할 때|because|so that|when/i.test(raw))specific+=2;
+   if(/[,.]|그리고|때문|위해|통해|그래서|하면|할 때|할 수 있도록|경우|발생하면|발견하면|전에|이후|먼저|즉시|따라서|그 결과|그렇기 때문에|함으로써|바탕으로|because|so that|\bwhen\b|in order to|to ensure|\bif\b|whenever|\bbefore\b|\bafter\b|\bfirst\b|immediately|therefore|as a result|by doing|based on/i.test(raw))specific+=2;
    if(keywordHits(t,PRACTICE)>=1)specific+=2;specific=Math.min(20,specific);
    const empathy=Math.min(15,keywordHits(t,EMPATHY)*4+((t.includes("다음 공정")||t.includes("next process"))?3:0));
    let maxSim=0;responses.forEach((o,j)=>{if(j!==idx)maxSim=Math.max(maxSim,answerSimilarity(raw,o.answer||""))});
